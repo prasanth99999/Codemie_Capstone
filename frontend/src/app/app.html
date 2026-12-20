@@ -1,0 +1,55 @@
+<main class="page">
+  <section class="todo-card" aria-labelledby="page-title">
+    <header>
+      <p class="eyebrow">A LITTLE PROGRESS EVERY DAY</p>
+      <h1 id="page-title">My to-do list</h1>
+      <p class="subtitle">Make space for what matters, one task at a time.</p>
+    </header>
+
+    <form class="add-form" (ngSubmit)="add()">
+      <label class="sr-only" for="task-title">New task</label>
+      <input id="task-title" name="title" [(ngModel)]="title" maxlength="200"
+        placeholder="What do you need to do?" autocomplete="off" [disabled]="!loaded() || busy()">
+      <button type="submit" [disabled]="!loaded() || busy() || !title.trim()">Add task</button>
+    </form>
+
+    @if (error()) {
+      <div class="error" role="alert">
+        <span>{{ error() }}</span>
+        @if (!loaded()) {
+          <button type="button" class="retry" (click)="load()" [disabled]="busy()">Retry</button>
+        }
+      </div>
+    }
+
+    <div class="list-heading">
+      <h2>Your tasks</h2>
+      <span>{{ remaining() }} remaining</span>
+    </div>
+
+    @if (!loaded() && busy()) {
+      <p class="empty">Loading your tasks...</p>
+    } @else if (loaded() && todos().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">&#10003;</div>
+        <p>All clear!</p>
+        <span>Add a task to get started.</span>
+      </div>
+    } @else {
+      <ul class="task-list">
+        @for (todo of todos(); track todo.id) {
+          <li>
+            <label class="task" [class.completed]="todo.completed">
+              <input type="checkbox" [checked]="todo.completed" [disabled]="busy()"
+                (click)="$event.preventDefault(); toggle(todo, !todo.completed)">
+              <span>{{ todo.title }}</span>
+            </label>
+            <button type="button" class="delete" [disabled]="busy()" (click)="remove(todo)"
+              [attr.aria-label]="'Delete ' + todo.title">Delete</button>
+          </li>
+        }
+      </ul>
+    }
+    <footer>Tasks are kept in memory and disappear when the backend restarts.</footer>
+  </section>
+</main>
